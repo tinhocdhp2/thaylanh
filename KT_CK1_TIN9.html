@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ktrack1 (Điện thoại)</title>
+<style>
+  :root {
+    --bg-1: #0b1026;
+    --bg-2: #161d42;
+    --card: #1d2654;
+    --card-border: rgba(255, 255, 255, 0.14);
+    --text: #f6f8ff;
+    --muted: #b6c0e4;
+    --gold: #ffcc33;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --bad: #ef4444;
+    --opt-a: #2563eb;
+    --opt-b: #0d9488;
+    --opt-c: #d97706;
+    --opt-d: #9333ea;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at top center, #25306b 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .container {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 10px 10px 30px;
+    flex: 1;
+  }
+  .card {
+    background: rgba(29, 38, 84, 0.94);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px 14px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+  }
+  .hidden { display: none !important; }
+
+  /* Màn hình bắt đầu */
+  .hero { text-align: center; padding: 10px 0 8px; }
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 204, 51, 0.16);
+    border: 1px solid rgba(255, 204, 51, 0.45);
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  h1.title {
+    margin: 12px 0 8px;
+    font-size: 24px;
+    color: #fff;
+    line-height: 1.25;
+    text-shadow: 0 3px 16px rgba(56, 189, 248, 0.35);
+  }
+  .subtitle {
+    margin: 0 auto;
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .mode-chip {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0 22px;
+  }
+  .pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 7px 14px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    max-width: 660px;
+    margin: 0 auto;
+  }
+  label.field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #e2e8f0;
+  }
+  input.field {
+    width: 100%;
+    padding: 14px 15px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: rgba(11, 16, 38, 0.78);
+    color: #fff;
+    font-size: 16px;
+    outline: none;
+  }
+  input.field:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255, 204, 51, 0.22);
+  }
+  .filename-preview {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .filename-preview code {
+    color: var(--gold);
+    background: rgba(0, 0, 0, 0.28);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .btn {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 13px 20px;
+    font-size: 15px;
+    transition: transform 0.1s ease, opacity 0.2s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-gold {
+    background: linear-gradient(135deg, #ffd84d 0%, #f59e0b 100%);
+    color: #111827;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+  }
+  .btn-blue { background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); color: #fff; }
+  .btn-ghost { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.18); }
+  .btn-danger { background: linear-gradient(135deg, #f87171 0%, #dc2626 100%); color: #fff; }
+  .start-actions { text-align: center; margin-top: 22px; }
+  .start-actions .btn { width: 100%; max-width: 340px; padding: 15px 24px; font-size: 17px; }
+  .error-msg { color: #fca5a5; text-align: center; margin-top: 10px; font-size: 14px; min-height: 20px; }
+
+  /* HUD */
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: rgba(11, 16, 38, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .hud.sticky-mobile {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    backdrop-filter: blur(8px);
+  }
+  .player-info { font-size: 14px; font-weight: 700; }
+  .player-info span { color: var(--gold); }
+  .hud-right { display: flex; align-items: center; gap: 8px; }
+  .timer-box {
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 9px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+  .timer-box.warn { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.6); color: #fde68a; }
+  .timer-box.danger { background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.8); color: #fecaca; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  .progress-wrap { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #ffcc33); transition: width 0.25s ease; }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .q-text {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+    background: rgba(11, 16, 38, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-align: left;
+    min-height: 58px;
+    padding: 12px 13px;
+    border-radius: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .opt-btn.selected {
+    border-color: var(--gold);
+    background: rgba(255, 204, 51, 0.22);
+    box-shadow: 0 0 0 3px rgba(255, 204, 51, 0.22);
+  }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+  }
+  .opt-btn[data-idx="0"] .opt-letter { background: var(--opt-a); }
+  .opt-btn[data-idx="1"] .opt-letter { background: var(--opt-b); }
+  .opt-btn[data-idx="2"] .opt-letter { background: var(--opt-c); }
+  .opt-btn[data-idx="3"] .opt-letter { background: var(--opt-d); }
+  .opt-content { line-height: 1.38; }
+
+  .shortcut-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .nav-left { display: flex; gap: 8px; flex: 1; }
+  .nav-bar .btn { padding: 12px 16px; }
+  .q-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .dot-btn {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: #dbeafe;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dot-btn.answered { background: rgba(34, 197, 94, 0.28); border-color: rgba(34, 197, 94, 0.7); color: #dcfce7; }
+  .dot-btn.current { border: 2px solid var(--gold); background: rgba(255, 204, 51, 0.24); color: #fff; }
+
+  /* Kết quả */
+  .score-hero { text-align: center; padding: 8px 0 16px; }
+  .score-circle {
+    width: 138px;
+    height: 138px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 204, 51, 0.24), rgba(56, 189, 248, 0.14));
+    border: 4px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .score-num { font-size: 40px; font-weight: 900; color: var(--gold); line-height: 1; }
+  .score-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+  .stat-box {
+    background: rgba(11, 16, 38, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-val { font-size: 17px; font-weight: 800; color: #fff; word-break: break-word; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .save-note {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: #e0f2fe;
+    line-height: 1.5;
+    margin: 14px 0;
+  }
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 14px 0 20px;
+  }
+  .result-actions .btn { width: 100%; }
+  .review-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .review-item {
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(11, 16, 38, 0.55);
+  }
+  .review-item.correct { border-left: 5px solid var(--ok); }
+  .review-item.wrong { border-left: 5px solid var(--bad); }
+  .review-q { font-weight: 700; margin-bottom: 5px; line-height: 1.4; }
+  .review-meta { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .tag-ok { color: #86efac; font-weight: 700; }
+  .tag-bad { color: #fca5a5; font-weight: 700; }
+
+  @media (max-width: 640px) {
+    .nav-bar { flex-direction: column; align-items: stretch; }
+    .nav-left { justify-content: space-between; }
+    .nav-left .btn { flex: 1; }
+  }
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    .card { box-shadow: none !important; border: none !important; background: #fff !important; color: #111 !important; padding: 0 !important; }
+    .no-print { display: none !important; }
+    .review-item, .stat-box { background: #fff !important; color: #111 !important; border: 1px solid #ccc !important; }
+    .review-meta, .stat-lbl, .subtitle { color: #333 !important; }
+    .stat-val, .score-num { color: #111 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- MÀN HÌNH BẮT ĐẦU -->
+  <section id="screen-start" class="card">
+    <div class="hero">
+      <div class="badge" id="badge-subject">GAME SHOW KIỂM TRA</div>
+      <h1 class="title" id="game-title">ktrack1</h1>
+      <p class="subtitle">Hoàn thành các câu hỏi trong thời gian quy định. Khi kết thúc, hệ thống sẽ chấm điểm và xuất bài làm thành tệp PDF.</p>
+      <div class="mode-chip">Phiên bản tối ưu cho Điện thoại (ôn tập tại nhà)</div>
+    </div>
+
+    <div class="meta-pills">
+      <div class="pill">Số câu hỏi: <span id="meta-count">0</span></div>
+      <div class="pill">Thời gian: <span id="meta-time">15 phút</span></div>
+      <div class="pill">Thang điểm: <span id="meta-total-score">10</span> <span id="meta-per-q" style="color:var(--gold);"></span></div>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label class="field-label" for="inp-name">Họ và tên học sinh *</label>
+        <input id="inp-name" class="field" type="text" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+      </div>
+      <div>
+        <label class="field-label" for="inp-class">Lớp *</label>
+        <input id="inp-class" class="field" type="text" placeholder="Ví dụ: 9.1" autocomplete="off">
+      </div>
+    </div>
+    <div class="filename-preview">
+      Tên tệp PDF khi lưu: <code id="preview-pdf-name">HoTen_Lop.pdf</code>
+    </div>
+    <div class="error-msg" id="start-error"></div>
+
+    <div class="start-actions">
+      <button class="btn btn-gold" id="btn-start">BẮT ĐẦU CHƠI</button>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH CHƠI GAME -->
+  <section id="screen-game" class="card hidden">
+    <div class="hud sticky-mobile">
+      <div class="player-info">Thí sinh: <span id="hud-name"></span> &nbsp;|&nbsp; Lớp: <span id="hud-class"></span></div>
+      <div class="hud-right">
+        <button class="btn btn-ghost" id="btn-sound" style="padding: 6px 10px; font-size: 12px;">Âm thanh: Bật</button>
+        <div class="timer-box" id="hud-timer">--:--</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+    <div class="q-header">
+      <span id="q-counter">Câu 1 / 10</span>
+      <span id="answered-counter">Đã chọn: 0 / 10</span>
+    </div>
+
+    <div class="q-text" id="q-text"></div>
+    <div class="options-grid" id="options-grid"></div>
+    
+
+    <div class="nav-bar">
+      <div class="nav-left">
+        <button class="btn btn-ghost" id="btn-prev">← Câu trước</button>
+        <button class="btn btn-blue" id="btn-next">Câu tiếp →</button>
+      </div>
+      <button class="btn btn-danger" id="btn-submit">NỘP BÀI</button>
+    </div>
+
+    <div class="q-dots" id="q-dots"></div>
+  </section>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <section id="screen-result" class="card hidden">
+    <div class="score-hero">
+      <div class="badge">KẾT QUẢ BÀI LÀM</div>
+      <h1 class="title" id="res-title" style="margin-top:10px;"></h1>
+      <div class="score-circle">
+        <div class="score-num" id="res-score">0</div>
+        <div class="score-sub" id="res-score-sub">ĐIỂM / 10</div>
+      </div>
+      <div id="res-student" style="font-size:17px; font-weight:700;"></div>
+      <div id="res-rank" style="color:var(--gold); font-weight:700; margin-top:6px;"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="stat-correct">0/0</div><div class="stat-lbl">Số câu đúng</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-wrong">0</div><div class="stat-lbl">Sai / bỏ qua</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-time">00:00</div><div class="stat-lbl">Thời gian làm</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-file">-</div><div class="stat-lbl">Tên tệp PDF</div></div>
+    </div>
+
+    <div class="save-note no-print" id="save-status"></div>
+
+    <div class="result-actions no-print">
+      <button class="btn btn-gold" id="btn-share-pdf">Chia sẻ / Gửi bài PDF</button>
+      <button class="btn btn-blue" id="btn-download-pdf">Tải lại file PDF</button>
+      <button class="btn btn-ghost" id="btn-print">In / Lưu PDF</button>
+      <button class="btn btn-ghost" id="btn-replay">Chơi lại</button>
+    </div>
+
+    <h3 style="margin: 10px 0 8px;">Chi tiết bài làm</h3>
+    <div class="review-list" id="review-list"></div>
+  </section>
+</div>
+
+<script>
+const GAME_CONFIG = {"title": "ktrack1", "subject": "tin9", "durationMinutes": 15.0, "totalScore": 7.0, "shuffleQuestions": true, "shuffleOptions": true, "sheetWebhookUrl": "", "questions": [{"number": 1, "question": "Trong ô Allow của hộp thoại Data Validation, lựa chọn nào chỉ cho phép nhập dữ liệu kiểu ngày tháng vào ô tính?", "options": ["Date", "Text length", "Custom", "Time"], "correct": 0, "answerSource": "table"}, {"number": 2, "question": "Đâu là cách sử dụng sơ đồ tư duy hoặc bài trình chiếu dễ dàng nhất để cộng tác vì người trình bày có thể diễn giải toàn cảnh và trả lời trực tiếp các câu hỏi?", "options": ["Trình bày trực tiếp", "Chia sẻ để các thành viên cập nhật độc lập", "Chia sẻ để cộng tác theo thời gian thực", "Chia sẻ để các thành viên khác xem độc lập"], "correct": 0, "answerSource": "table"}, {"number": 3, "question": "Tệp sơ đồ tư duy được lưu trong phần mềm Mind Maple Lite có phần mở rộng mặc định là gì?", "options": [".emm", ".docx", ".pptx", ".xlsx"], "correct": 0, "answerSource": "table"}, {"number": 4, "question": "Để đảm bảo chất lượng dữ liệu của công cụ trực quan khi trình bày, hình ảnh cần đạt tiêu chuẩn nào?", "options": ["Hình ảnh càng nhỏ càng tốt để đỡ chiếm không gian", "Hình ảnh phải sắc nét, có bố cục hợp lý và có thể xem được từ khoảng cách xa", "Chỉ được sử dụng hai màu đen và trắng", "Phải sử dụng tối đa tất cả các hiệu ứng chuyển động có sẵn"], "correct": 1, "answerSource": "table"}, {"number": 5, "question": "Thông tin có liên quan, phù hợp với vấn đề hay câu hỏi được đặt ra thể hiện tiêu chí nào?", "options": ["Tính mới", "Tính sử dụng được", "Tính đầy đủ", "Tính chính xác"], "correct": 1, "answerSource": "table"}, {"number": 6, "question": "Hành vi nào sau đây là hành vi vi phạm pháp luật khi hoạt động trong môi trường số?", "options": ["Sử dụng dữ liệu, phần mềm của người khác khi chưa được cho phép hoặc không có bản quyền.", "Chúc mừng sinh nhật bạn bè trên diễn đàn mạng xã hội.", "Tham gia thảo luận bài tập nhóm trực tuyến.", "Chia sẻ thông tin về lớp học ngôn ngữ lập trình miễn phí."], "correct": 0, "answerSource": "table"}, {"number": 7, "question": "Trong phần mềm Mind Maple Lite, để đính kèm một tệp dữ liệu vào một nhánh của sơ đồ tư duy, người dùng chọn lệnh nào?", "options": ["Home / Attachment", "Insert / Relationship", "View / Attachment", "Insert / Attachment / Attachment"], "correct": 3, "answerSource": "table"}, {"number": 8, "question": "Yếu tố nào quyết định hiệu quả của việc giải quyết vấn đề?", "options": ["Chất lượng thông tin", "Số lượng thông tin tìm được", "Sự phổ biến của thông tin", "Tốc độ của bộ xử lí"], "correct": 0, "answerSource": "table"}, {"number": 9, "question": "Để chèn đường liên kết đến một trang web hoặc video trên Internet vào sơ đồ tư duy trong Mind Maple Lite, ta sử dụng lệnh nào?", "options": ["Insert / Clip Art", "Insert / Boundary", "Insert / Hyperlink", "Insert / Bookmark"], "correct": 2, "answerSource": "table"}, {"number": 10, "question": "Trong sơ đồ tư duy minh họa ý tưởng Triển lãm tin học (Hình 7.1), tệp nào sau đây được đính kèm ở nhánh \"Máy tính cơ học - Blaise Pascal\"?", "options": ["Đính kèm bảng tính thu chi", "Đính kèm tệp âm thanh bài hát", "Đính kèm ảnh máy tính Pascaline", "Liên kết tới video giới thiệu dự án"], "correct": 2, "answerSource": "table"}, {"number": 11, "question": "Đâu là một ví dụ về hành vi ứng xử thiếu văn hoá khi tham gia môi trường mạng?", "options": ["Chia sẻ tài liệu học tập công khai miễn phí.", "Tìm kiếm tài liệu tham khảo trên Internet.", "Gửi email quảng cáo với tần suất hợp lý.", "Tranh luận bằng từ ngữ phản cảm, không tôn trọng người đối thoại."], "correct": 3, "answerSource": "table"}, {"number": 12, "question": "Trong phần mềm trình chiếu, thao tác nào sau đây dùng để chèn video từ thiết bị (máy tính) vào trang chiếu?", "options": ["View / Insert Video", "Home / Insert Video", "Insert / Video / Insert Video from This Device", "Design / Video"], "correct": 2, "answerSource": "table"}, {"number": 13, "question": "Trong hộp thoại Data Validation, tại thẻ Settings, lựa chọn nào trong ô Allow được dùng để tạo danh sách chọn thả xuống?", "options": ["Any value", "Whole number", "List", "Decimal"], "correct": 2, "answerSource": "table"}, {"number": 14, "question": "Để mở hộp thoại xác thực dữ liệu (Data Validation), người dùng vào dải lệnh Data và chọn nút lệnh Data Validation trong nhóm lệnh nào?", "options": ["Forecast", "Data Tools", "Sort & Filter", "Queries & Connections"], "correct": 1, "answerSource": "table"}, {"number": 15, "question": "Để người xem dễ theo dõi khi chia sẻ sơ đồ tư duy xem độc lập, em nên đính kèm thêm những loại tệp dữ liệu nào vào sơ đồ tư duy?", "options": ["Tệp văn bản, hình ảnh, video, trang tính", "Chỉ đính kèm duy nhất văn bản thô", "Mã nguồn ngôn ngữ lập trình", "Tệp chương trình thực thi (.exe)"], "correct": 0, "answerSource": "table"}, {"number": 16, "question": "Thẻ nào trong hộp thoại Data Validation dùng để hiển thị hộp thoại cảnh báo khi người dùng nhập dữ liệu không thỏa mãn điều kiện đã đặt ra?", "options": ["Settings", "Input Message", "Validation criteria", "Error Alert"], "correct": 3, "answerSource": "table"}, {"number": 17, "question": "Khi cộng tác trực tuyến theo thời gian thực để hoàn thiện bài trình chiếu hoặc sơ đồ tư duy nhóm, yếu tố nào sau đây là rất cần thiết để công việc phối hợp đạt hiệu quả cao?", "options": ["Tắt toàn bộ thông báo và không trao đổi với các thành viên khác", "Mở một kênh hội thoại (chat/kênh thảo luận) để các thành viên trao đổi, thống nhất trong quá trình chỉnh sửa", "Phân công cho duy nhất một người đảm nhận tất cả các thao tác chỉnh sửa", "Yêu cầu mỗi người làm một file riêng lẻ rồi in ra giấy nộp"], "correct": 1, "answerSource": "table"}, {"number": 18, "question": "Sự khác biệt cơ bản giữa hình thức \"Chia sẻ để các thành viên cập nhật độc lập\" và \"Chia sẻ để cộng tác theo thời gian thực\" là gì?", "options": ["Cập nhật độc lập dành cho giáo viên; còn thời gian thực dành riêng cho học sinh", "Cập nhật độc lập chỉ xem được mà không sửa được, còn thời gian thực chỉ chỉnh sửa được không xem được", "Cập nhật độc lập cần có kết nối mạng internet; còn thời gian thực thực hiện hoàn toàn ngoại tuyến (offline)", "Cập nhật độc lập cho phép mỗi thành viên chủ động sửa theo thời gian phù hợp của mình; còn thời gian thực cho phép tất cả thành viên cùng lúc chỉnh sửa và trao đổi qua kênh hội thoại"], "correct": 3, "answerSource": "table"}, {"number": 19, "question": "Trong trang tính quản lí tài chính, danh sách các khoản chi được lưu tại vùng từ ô F2 đến F10. Để tạo danh sách thả xuống cho cột Khoản chi dựa trên danh sách này, tại ô Source của thẻ Settings ta cần nhập nội dung nào?", "options": ["\"F2:F10\"", "=F2:F10", "=$F$2:$F$10", "F2..F10"], "correct": 2, "answerSource": "table"}, {"number": 20, "question": "Việc đính kèm các tệp văn bản, hình ảnh, video và trang tính vào các nhánh của sơ đồ tư duy mang lại lợi ích quan trọng nào khi trình bày thông tin?", "options": ["Giúp thay thế hoàn toàn việc thuyết trình của con người", "Giúp tăng dung lượng lưu trữ của máy tính lên nhiều lần", "Giúp sơ đồ tư duy giữ được sự gọn gàng ở bức tranh toàn cảnh nhưng vẫn trình bày được thông tin chi tiết, đầy đủ và sinh động khi cần khai thác", "Giúp sơ đồ tư duy tự động tạo ra bài trình chiếu PowerPoint hoàn chỉnh"], "correct": 2, "answerSource": "table"}, {"number": 21, "question": "Khi tìm kiếm thông tin về một trường THPT, nếu bài viết thiếu chi tiết về học phí và môi trường học tập, thông tin đó vi phạm tiêu chí nào?", "options": ["Tính đầy đủ", "Tính chính xác", "Tính mới", "Tính sử dụng được"], "correct": 0, "answerSource": "table"}, {"number": 22, "question": "Khi quản lí chi tiêu, để ô tính ở cột \"Số tiền\" chỉ chấp nhận giá trị là số nguyên lớn hơn 0, trong thẻ Settings của Data Validation cần thiết lập các mục như thế nào?", "options": ["Allow: Decimal; Data: between; Minimum: 0", "Allow: Whole number; Data: greater than; Minimum: 0", "Allow: Whole number; Data: less than; Minimum: 0", "Allow: Any value; Data: greater than; Minimum: 0"], "correct": 1, "answerSource": "table"}, {"number": 23, "question": "Khi tạo sơ đồ tư duy cho dự án triển lãm \"Lược sử công cụ tính toán\", tệp bảng tính KinhPhi.xlsx phù hợp nhất để đính kèm vào nhánh nội dung nào sau đây?", "options": ["Nhánh phân công thuyết trình của nhóm", "Nhánh tiểu sử nhà khoa học Charles Babbage", "Nhánh hình ảnh minh hoạ máy tính cơ học Pascaline", "Nhánh dự toán chi phí nội dung (in ảnh, chú thích, văn phòng phẩm) của phần triển lãm"], "correct": 3, "answerSource": "table"}, {"number": 24, "question": "Vì sao việc chia sẻ, phát tán các thông tin chưa được kiểm chứng hoặc tin đồn bịa đặt trên mạng xã hội lại là hành vi cần tránh?", "options": ["Vì mạng xã hội sẽ tự động khóa tài khoản cá nhân ngay lập tức.", "Vì việc đó làm chậm tốc độ kết nối mạng Internet.", "Vì hành vi này tiếp tay cho kẻ xấu phát tán thông tin vi phạm pháp luật và gây ảnh hưởng xấu đến an ninh, trật tự xã hội.", "Vì làm như vậy sẽ khiến thiết bị bị nhiễm virus máy tính."], "correct": 2, "answerSource": "table"}, {"number": 25, "question": "Việc áp dụng công cụ Data Validation (xác thực dữ liệu) vào bảng tính quản lí tài chính gia đình đem lại lợi ích chính nào sau đây?", "options": ["Tự động tạo biểu đồ trực quan hóa dữ liệu chi tiêu hàng tháng", "Tự động tính toán tổng các khoản thu chi mà không cần dùng hàm", "Giúp việc nhập dữ liệu được chính xác, nhất quán và hạn chế tối đa sai sót khi nhập liệu", "Tự động chuyển đổi đơn vị tiền tệ sang ngoại tệ"], "correct": 2, "answerSource": "table"}, {"number": 26, "question": "Nhận định nào sau đây đánh giá đúng nhất về tác động của công nghệ kĩ thuật số đối với đời sống con người và xã hội?", "options": ["Công nghệ kĩ thuật số chỉ mang lại tác động tiêu cực và rủi ro cho xã hội.", "Công nghệ kĩ thuật số đem lại nhiều tiện lợi nhưng cũng tồn tại những mặt trái tiêu cực; do đó người dùng cần nâng cao nhận thức và trách nhiệm khi sử dụng.", "Công nghệ kĩ thuật số hoàn toàn tích cực và không có bất kỳ mặt tối nào.", "Công nghệ kĩ thuật số khiến con người không cần tuân thủ các quy định pháp luật thông thường."], "correct": 1, "answerSource": "table"}, {"number": 27, "question": "Việc đính kèm các tệp văn bản (.docx), bảng tính (.xlsx) hoặc liên kết video trực tiếp vào sơ đồ tư duy đem lại lợi ích chính nào trong quá trình làm việc nhóm?", "options": ["Giúp giảm dung lượng bộ nhớ của máy tính khi lưu tệp", "Tự động kiểm tra lỗi chính tả trong tất cả các tệp đính kèm", "Giúp sơ đồ tư duy tự động trình chiếu mà không cần phần mềm hỗ trợ", "Giúp tập trung, hệ thống hoá các nguồn tài liệu liên quan đến từng nhánh nội dung một cách trực quan, tiện tra cứu và trao đổi"], "correct": 3, "answerSource": "table"}, {"number": 28, "question": "Trong bài trình chiếu báo cáo trước nhóm hoặc tập thể, việc kết hợp hình ảnh minh họa máy tính Pascaline và video tư liệu về Charles Babbage có tác dụng gì?", "options": ["Giúp trang chiếu chứa được nhiều văn bản hơn", "Thay thế hoàn toàn vai trò của người thuyết trình", "Bắt buộc bài trình chiếu phải dài hơn để người nghe không bị buồn ngủ", "Giúp thông tin trở nên trực quan, sinh động, người nghe dễ hình dung và nâng cao hiệu quả trao đổi, tiếp nhận thông tin"], "correct": 3, "answerSource": "table"}]};
+const IS_MOBILE = true;
+const LETTERS = ["A", "B", "C", "D"];
+
+let activeQuestions = [];
+let currentIdx = 0;
+let answers = [];
+let studentName = "";
+let studentClass = "";
+let pdfFileName = "KetQua.pdf";
+let timerId = null;
+let timeLeftSec = 0;
+let startedAt = 0;
+let elapsedSec = 0;
+let soundOn = true;
+let audioCtx = null;
+let lastPdfBlob = null;
+let lastResultSummary = null;
+
+function $(id) { return document.getElementById(id); }
+
+function removeVietnameseTones(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[^a-zA-Z0-9.]+/g, "");
+}
+
+function buildPdfFileName(name, cls) {
+  const n = removeVietnameseTones(name) || "HocSinh";
+  const c = removeVietnameseTones(cls) || "Lop";
+  return n + "_" + c + ".pdf";
+}
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+
+function playTone(freq, dur, type) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function prepareQuestions() {
+  let qs = GAME_CONFIG.questions.map(q => ({
+    question: q.question,
+    options: q.options.slice(),
+    correct: q.correct
+  }));
+  if (GAME_CONFIG.shuffleQuestions) qs = shuffleArray(qs);
+  if (GAME_CONFIG.shuffleOptions) {
+    qs = qs.map(q => {
+      const validPairs = q.options.map((txt, idx) => ({ txt, isCorrect: idx === q.correct }));
+      const nonEmpty = validPairs.filter(p => p.txt && p.txt.trim() !== "");
+      if (nonEmpty.length < 2) return q;
+      const shuffled = shuffleArray(nonEmpty);
+      const newOpts = shuffled.map(p => p.txt);
+      while (newOpts.length < 4) newOpts.push("");
+      return { question: q.question, options: newOpts, correct: shuffled.findIndex(p => p.isCorrect) };
+    });
+  }
+  return qs;
+}
+
+function initStartScreen() {
+  $("game-title").textContent = GAME_CONFIG.title;
+  $("badge-subject").textContent = GAME_CONFIG.subject || "GAME SHOW KIỂM TRA";
+  $("meta-count").textContent = GAME_CONFIG.questions.length;
+  $("meta-time").textContent = GAME_CONFIG.durationMinutes > 0
+    ? GAME_CONFIG.durationMinutes + " phút"
+    : "Không giới hạn";
+  const cfgTotalScore = Number(GAME_CONFIG.totalScore) > 0 ? Number(GAME_CONFIG.totalScore) : 10;
+  const cfgPerQ = GAME_CONFIG.questions.length > 0
+    ? Math.round((cfgTotalScore / GAME_CONFIG.questions.length) * 100) / 100
+    : 0;
+  $("meta-total-score").textContent = String(cfgTotalScore);
+  $("meta-per-q").textContent = cfgPerQ > 0 ? "(" + cfgPerQ + " đ/câu)" : "";
+
+  const updatePreview = () => {
+    const n = $("inp-name").value.trim();
+    const c = $("inp-class").value.trim();
+    $("preview-pdf-name").textContent = (n || c) ? buildPdfFileName(n, c) : "HoTen_Lop.pdf";
+  };
+  $("inp-name").addEventListener("input", updatePreview);
+  $("inp-class").addEventListener("input", updatePreview);
+  $("btn-start").addEventListener("click", startGame);
+  $("btn-sound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    $("btn-sound").textContent = soundOn ? "Âm thanh: Bật" : "Âm thanh: Tắt";
+  });
+  $("btn-prev").addEventListener("click", () => {
+    if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+  });
+  $("btn-next").addEventListener("click", () => {
+    if (currentIdx < activeQuestions.length - 1) { currentIdx++; renderQuestion(); }
+  });
+  $("btn-submit").addEventListener("click", confirmSubmit);
+  if ($("btn-save-picker")) $("btn-save-picker").addEventListener("click", savePdfWithPicker);
+  if ($("btn-share-pdf")) $("btn-share-pdf").addEventListener("click", sharePdfMobile);
+  $("btn-download-pdf").addEventListener("click", () => {
+    if (lastPdfBlob) triggerDownload(lastPdfBlob, pdfFileName);
+  });
+  $("btn-print").addEventListener("click", () => window.print());
+  $("btn-replay").addEventListener("click", () => {
+    $("screen-result").classList.add("hidden");
+    $("screen-start").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Phím tắt trên bản máy tính
+  if (!IS_MOBILE) {
+    document.addEventListener("keydown", e => {
+      if ($("screen-game").classList.contains("hidden")) return;
+      const key = e.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(key)) {
+        const idx = LETTERS.indexOf(key);
+        if (activeQuestions[currentIdx] && activeQuestions[currentIdx].options[idx]) {
+          answers[currentIdx] = idx;
+          playTone(660, 0.08, "sine");
+          renderQuestion();
+        }
+      } else if (["1", "2", "3", "4"].includes(key)) {
+        const idx = parseInt(key, 10) - 1;
+        if (activeQuestions[currentIdx] && activeQuestions[currentIdx].options[idx]) {
+          answers[currentIdx] = idx;
+          playTone(660, 0.08, "sine");
+          renderQuestion();
+        }
+      } else if (e.key === "ArrowRight") {
+        if (currentIdx < activeQuestions.length - 1) { currentIdx++; renderQuestion(); }
+      } else if (e.key === "ArrowLeft") {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+      }
+    });
+  }
+}
+
+function startGame() {
+  const n = $("inp-name").value.trim();
+  const c = $("inp-class").value.trim();
+  if (!n || !c) {
+    $("start-error").textContent = "Vui lòng nhập đầy đủ Họ và tên và Lớp trước khi bắt đầu!";
+    return;
+  }
+  $("start-error").textContent = "";
+  studentName = n;
+  studentClass = c;
+  pdfFileName = buildPdfFileName(studentName, studentClass);
+  document.title = pdfFileName.replace(/\.pdf$/i, "");
+
+  activeQuestions = prepareQuestions();
+  answers = new Array(activeQuestions.length).fill(-1);
+  currentIdx = 0;
+  startedAt = Date.now();
+
+  $("hud-name").textContent = studentName;
+  $("hud-class").textContent = studentClass;
+  $("screen-start").classList.add("hidden");
+  $("screen-result").classList.add("hidden");
+  $("screen-game").classList.remove("hidden");
+
+  if (timerId) clearInterval(timerId);
+  if (GAME_CONFIG.durationMinutes > 0) {
+    timeLeftSec = Math.round(GAME_CONFIG.durationMinutes * 60);
+    updateTimerDisplay();
+    timerId = setInterval(() => {
+      timeLeftSec--;
+      updateTimerDisplay();
+      if (timeLeftSec <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        finishGame(true);
+      }
+    }, 1000);
+  } else {
+    $("hud-timer").textContent = "∞";
+    $("hud-timer").className = "timer-box";
+  }
+
+  playTone(523.25, 0.14, "triangle");
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateTimerDisplay() {
+  const el = $("hud-timer");
+  el.textContent = formatTime(timeLeftSec);
+  if (timeLeftSec <= 30) el.className = "timer-box danger";
+  else if (timeLeftSec <= 120) el.className = "timer-box warn";
+  else el.className = "timer-box";
+}
+
+function renderDots() {
+  const wrap = $("q-dots");
+  wrap.innerHTML = "";
+  activeQuestions.forEach((_, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "dot-btn";
+    btn.textContent = String(idx + 1);
+    if (answers[idx] !== -1) btn.classList.add("answered");
+    if (idx === currentIdx) btn.classList.add("current");
+    btn.addEventListener("click", () => {
+      currentIdx = idx;
+      renderQuestion();
+      if (IS_MOBILE) window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderQuestion() {
+  const q = activeQuestions[currentIdx];
+  const total = activeQuestions.length;
+  const answeredCount = answers.filter(a => a !== -1).length;
+
+  $("q-counter").textContent = "Câu " + (currentIdx + 1) + " / " + total;
+  $("answered-counter").textContent = "Đã chọn: " + answeredCount + " / " + total;
+  $("progress-bar").style.width = (((currentIdx + 1) / total) * 100).toFixed(1) + "%";
+  $("q-text").textContent = q.question;
+
+  const grid = $("options-grid");
+  grid.innerHTML = "";
+  q.options.forEach((optText, idx) => {
+    if (!optText || optText.trim() === "") return;
+    const btn = document.createElement("button");
+    btn.className = "opt-btn" + (answers[currentIdx] === idx ? " selected" : "");
+    btn.dataset.idx = String(idx);
+
+    const badge = document.createElement("span");
+    badge.className = "opt-letter";
+    badge.textContent = LETTERS[idx];
+
+    const span = document.createElement("span");
+    span.className = "opt-content";
+    span.textContent = optText;
+
+    btn.appendChild(badge);
+    btn.appendChild(span);
+    btn.addEventListener("click", () => {
+      answers[currentIdx] = idx;
+      playTone(660, 0.08, "sine");
+      renderQuestion();
+    });
+    grid.appendChild(btn);
+  });
+
+  $("btn-prev").disabled = currentIdx === 0;
+  $("btn-next").disabled = currentIdx === total - 1;
+  renderDots();
+}
+
+function confirmSubmit() {
+  const left = answers.filter(a => a === -1).length;
+  const msg = left > 0
+    ? "Bạn còn " + left + " câu chưa chọn đáp án. Bạn có chắc chắn muốn nộp bài?"
+    : "Bạn có chắc chắn muốn nộp bài và xem kết quả?";
+  if (confirm(msg)) finishGame(false);
+}
+
+function getRankText(score, totalScore) {
+  const pct = totalScore > 0 ? (score / totalScore) * 100 : 0;
+  if (pct >= 90) return "Xuất sắc! Chúc mừng bạn!";
+  if (pct >= 80) return "Giỏi! Làm bài rất tốt!";
+  if (pct >= 65) return "Khá! Cố gắng phát huy nhé!";
+  if (pct >= 50) return "Đạt! Cần ôn luyện thêm chút nữa!";
+  return "Cần cố gắng thêm! Đừng nản lòng nhé!";
+}
+
+function finishGame(isTimeout) {
+  if (timerId) { clearInterval(timerId); timerId = null; }
+  elapsedSec = Math.round((Date.now() - startedAt) / 1000);
+  playTone(784, 0.16, "triangle");
+  setTimeout(() => playTone(1046.5, 0.25, "triangle"), 140);
+
+  const total = activeQuestions.length;
+  let correctCount = 0;
+  const details = activeQuestions.map((q, i) => {
+    const chosen = answers[i];
+    const isRight = q.correct >= 0 && chosen === q.correct;
+    if (isRight) correctCount++;
+    return { index: i + 1, question: q.question, options: q.options, chosen, correct: q.correct, isRight };
+  });
+
+  const totalScore = Number(GAME_CONFIG.totalScore) > 0 ? Number(GAME_CONFIG.totalScore) : 10;
+  const perQuestionScore = total > 0 ? Math.round((totalScore / total) * 100) / 100 : 0;
+  const finalScore = total > 0 ? Math.round((correctCount / total) * totalScore * 100) / 100 : 0;
+  const rank = getRankText(finalScore, totalScore);
+  const nowStr = new Date().toLocaleString("vi-VN");
+
+  lastResultSummary = {
+    title: GAME_CONFIG.title,
+    subject: GAME_CONFIG.subject || "",
+    studentName,
+    studentClass,
+    pdfFileName,
+    total,
+    correctCount,
+    wrongCount: total - correctCount,
+    totalScore,
+    perQuestionScore,
+    score: finalScore,
+    rank,
+    elapsedStr: formatTime(elapsedSec),
+    finishedAt: nowStr,
+    isTimeout,
+    details
+  };
+
+  $("res-title").textContent = isTimeout ? "Hết giờ làm bài!" : "Chúc mừng bạn đã hoàn thành!";
+  $("res-score").textContent = String(finalScore);
+  $("res-score-sub").textContent = "ĐIỂM / " + totalScore;
+  $("res-student").textContent = studentName + " — Lớp " + studentClass;
+  $("res-rank").textContent = rank;
+  $("stat-correct").textContent = correctCount + " / " + total;
+  $("stat-wrong").textContent = String(total - correctCount);
+  $("stat-time").textContent = formatTime(elapsedSec);
+  $("stat-file").textContent = pdfFileName;
+
+  const list = $("review-list");
+  list.innerHTML = "";
+  details.forEach(d => {
+    const div = document.createElement("div");
+    div.className = "review-item " + (d.isRight ? "correct" : "wrong");
+
+    const qEl = document.createElement("div");
+    qEl.className = "review-q";
+    qEl.textContent = "Câu " + d.index + ": " + d.question;
+
+    const chosenTxt = d.chosen >= 0 ? (LETTERS[d.chosen] + ". " + (d.options[d.chosen] || "")) : "Không chọn";
+    const correctTxt = d.correct >= 0 ? (LETTERS[d.correct] + ". " + (d.options[d.correct] || "")) : "Chưa có đáp án";
+
+    const mEl = document.createElement("div");
+    mEl.className = "review-meta";
+    mEl.innerHTML =
+      "Bạn chọn: <span class='" + (d.isRight ? "tag-ok" : "tag-bad") + "'></span>" +
+      "<br>Đáp án đúng: <span class='tag-ok'></span>";
+    const spans = mEl.querySelectorAll("span");
+    spans[0].textContent = chosenTxt + (d.isRight ? " (Đúng)" : " (Sai)");
+    spans[1].textContent = correctTxt;
+
+    div.appendChild(qEl);
+    div.appendChild(mEl);
+    list.appendChild(div);
+  });
+
+  $("screen-game").classList.add("hidden");
+  $("screen-result").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const sheetUrl = (GAME_CONFIG.sheetWebhookUrl || "").trim();
+  const answersSummary = details.map(d => {
+    const pick = d.chosen >= 0 ? LETTERS[d.chosen] : "-";
+    const ans = d.correct >= 0 ? LETTERS[d.correct] : "?";
+    return "C" + d.index + ":" + pick + (d.isRight ? "(✓)" : "(✗/" + ans + ")");
+  }).join(", ");
+
+  if (sheetUrl && navigator.onLine !== false) {
+    fetch(sheetUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        title: lastResultSummary.title,
+        studentName: lastResultSummary.studentName,
+        studentClass: lastResultSummary.studentClass,
+        score: lastResultSummary.score,
+        totalScore: lastResultSummary.totalScore,
+        correctCount: lastResultSummary.correctCount,
+        total: lastResultSummary.total,
+        elapsedStr: lastResultSummary.elapsedStr,
+        rank: lastResultSummary.rank,
+        finishedAt: lastResultSummary.finishedAt,
+        answersSummary
+      })
+    }).then(() => {
+      const box = $("save-status");
+      if (box && !box.innerHTML.includes("Google Sheet")) {
+        box.innerHTML += "<br><span style='color:#86efac;font-weight:700;'>✓ Đã gửi kết quả trực tuyến lên Google Sheet của giáo viên!</span>";
+      }
+    }).catch(() => {});
+  }
+
+  try {
+    lastPdfBlob = generateResultPdfBlob(lastResultSummary);
+    triggerDownload(lastPdfBlob, pdfFileName);
+    if (IS_MOBILE) {
+      $("save-status").innerHTML =
+        "Đã tự động tạo tệp PDF <b>" + pdfFileName + "</b>. " +
+        "Trên điện thoại, bạn có thể bấm <b>\"Chia sẻ / Gửi bài PDF\"</b> để gửi ngay cho thầy/cô qua Zalo, hoặc bấm <b>\"Tải lại file PDF\"</b> để lưu vào máy.";
+    } else {
+      $("save-status").innerHTML =
+        "Đã tự động xuất và tải tệp <b>" + pdfFileName + "</b> (vào thư mục Downloads). " +
+        "Để lưu đúng vào <b>D:\\KETQUA\\</b>, hãy bấm nút <b>\"Lưu PDF vào D:\\KETQUA\\\"</b> bên dưới và chọn thư mục <b>D:\\KETQUA\\</b>.";
+    }
+  } catch (err) {
+    $("save-status").textContent = "Không thể tự tạo PDF trực tiếp (" + err.message + "). Vui lòng bấm nút \"In / Lưu PDF\".";
+  }
+}
+
+function triggerDownload(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function savePdfWithPicker() {
+  if (!lastPdfBlob) return;
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: pdfFileName,
+        types: [{ description: "PDF Document", accept: { "application/pdf": [".pdf"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(lastPdfBlob);
+      await writable.close();
+      $("save-status").innerHTML =
+        "Đã lưu thành công tệp <b>" + pdfFileName + "</b> vào thư mục bạn chọn (khuyến nghị <b>D:\\KETQUA\\</b>).";
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  triggerDownload(lastPdfBlob, pdfFileName);
+}
+
+async function sharePdfMobile() {
+  if (!lastPdfBlob) return;
+  try {
+    const file = new File([lastPdfBlob], pdfFileName, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: "Kết quả " + pdfFileName,
+        text: "Bài làm của " + studentName + " - Lớp " + studentClass,
+        files: [file]
+      });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  triggerDownload(lastPdfBlob, pdfFileName);
+}
+
+// =============================================================================
+// BỘ XUẤT PDF THUẦN JAVASCRIPT (OFFLINE 100%, HỖ TRỢ ĐẦY ĐỦ TIẾNG VIỆT)
+// =============================================================================
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const paragraphs = String(text || "").split("\n");
+  const lines = [];
+  paragraphs.forEach(p => {
+    const words = p.split(/\s+/);
+    let line = "";
+    words.forEach(w => {
+      const test = line ? (line + " " + w) : w;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    });
+    if (line) lines.push(line);
+    if (!p) lines.push("");
+  });
+  return lines;
+}
+
+function buildPdfFromJpegs(jpegDataList, pageW, pageH) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let totalLen = 0;
+
+  function pushBytes(u8) { chunks.push(u8); totalLen += u8.length; }
+  function pushStr(s) { pushBytes(enc.encode(s)); }
+
+  pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+  const objCount = 2 + jpegDataList.length * 3;
+  const kidsRefs = jpegDataList.map((_, i) => (3 + i * 3) + " 0 R");
+
+  offsets.push(totalLen);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  offsets.push(totalLen);
+  pushStr("2 0 obj\n<< /Type /Pages /Kids [" + kidsRefs.join(" ") + "] /Count " + jpegDataList.length + " >>\nendobj\n");
+
+  jpegDataList.forEach((img, idx) => {
+    const pageObjId = 3 + idx * 3;
+    const contentObjId = 4 + idx * 3;
+    const imgObjId = 5 + idx * 3;
+    const imgName = "/Im" + (idx + 1);
+
+    offsets.push(totalLen);
+    pushStr(
+      pageObjId + " 0 obj\n" +
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] " +
+      "/Resources << /XObject << " + imgName + " " + imgObjId + " 0 R >> >> " +
+      "/Contents " + contentObjId + " 0 R >>\nendobj\n"
+    );
+
+    const stream = "q\n" + pageW + " 0 0 " + pageH + " 0 0 cm\n" + imgName + " Do\nQ\n";
+    offsets.push(totalLen);
+    pushStr(contentObjId + " 0 obj\n<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream\nendobj\n");
+
+    offsets.push(totalLen);
+    pushStr(
+      imgObjId + " 0 obj\n" +
+      "<< /Type /XObject /Subtype /Image /Width " + img.width + " /Height " + img.height +
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + img.bytes.length +
+      " >>\nstream\n"
+    );
+    pushBytes(img.bytes);
+    pushStr("\nendstream\nendobj\n");
+  });
+
+  const xrefPos = totalLen;
+  pushStr("xref\n0 " + (objCount + 1) + "\n");
+  pushStr("0000000000 65535 f \n");
+  for (let i = 1; i <= objCount; i++) {
+    pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr("trailer\n<< /Size " + (objCount + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+function dataUrlToBytes(dataUrl) {
+  const b64 = dataUrl.split(",")[1];
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function generateResultPdfBlob(summary) {
+  const W = 1240;
+  const H = 1754;
+  const margin = 76;
+  const contentW = W - margin * 2;
+  const pages = [];
+
+  function createPageCanvas() {
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    return { canvas: c, ctx };
+  }
+
+  let cur = createPageCanvas();
+  let ctx = cur.ctx;
+  let y = 0;
+
+  ctx.fillStyle = "#1d2654";
+  ctx.fillRect(0, 0, W, 195);
+  ctx.fillStyle = "#ffcc33";
+  ctx.font = "bold 24px 'Segoe UI', Arial, sans-serif";
+  ctx.fillText((summary.subject || "GAME SHOW KIỂM TRA").toUpperCase(), margin, 62);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 36px 'Segoe UI', Arial, sans-serif";
+  let ty = 112;
+  wrapCanvasText(ctx, summary.title, contentW).slice(0, 2).forEach(line => {
+    ctx.fillText(line, margin, ty);
+    ty += 44;
+  });
+
+  y = 228;
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillRect(margin, y, contentW, 178);
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(margin, y, contentW, 178);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 26px 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("Họ và tên: " + summary.studentName, margin + 28, y + 48);
+  ctx.fillText("Lớp: " + summary.studentClass, margin + 28, y + 90);
+  ctx.font = "22px 'Segoe UI', Arial, sans-serif";
+  ctx.fillStyle = "#334155";
+  ctx.fillText("Thời gian làm bài: " + summary.elapsedStr + "   |   Ngày nộp: " + summary.finishedAt, margin + 28, y + 132);
+  ctx.fillText("Đúng: " + summary.correctCount + "/" + summary.total + " câu (" + summary.perQuestionScore + " đ/câu)   |   " + summary.rank, margin + 28, y + 162);
+
+  ctx.fillStyle = "#1d2654";
+  ctx.fillRect(W - margin - 230, y + 20, 204, 138);
+  ctx.fillStyle = "#ffcc33";
+  ctx.font = "bold 56px 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(String(summary.score), W - margin - 128, y + 95);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 20px 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("ĐIỂM / " + summary.totalScore, W - margin - 128, y + 132);
+  ctx.textAlign = "left";
+
+  y += 220;
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 28px 'Segoe UI', Arial, sans-serif";
+  ctx.fillText("CHI TIẾT BÀI LÀM", margin, y);
+  y += 18;
+  ctx.strokeStyle = "#1d2654";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(margin, y);
+  ctx.lineTo(W - margin, y);
+  ctx.stroke();
+  y += 28;
+
+  summary.details.forEach(d => {
+    ctx.font = "bold 22px 'Segoe UI', Arial, sans-serif";
+    const qLines = wrapCanvasText(ctx, "Câu " + d.index + ": " + d.question, contentW - 36);
+    const chosenTxt = d.chosen >= 0 ? (LETTERS[d.chosen] + ". " + (d.options[d.chosen] || "")) : "Không chọn";
+    const correctTxt = d.correct >= 0 ? (LETTERS[d.correct] + ". " + (d.options[d.correct] || "")) : "Chưa có đáp án";
+
+    ctx.font = "20px 'Segoe UI', Arial, sans-serif";
+    const cLines = wrapCanvasText(ctx, "Học sinh chọn: " + chosenTxt + (d.isRight ? "  [ĐÚNG]" : "  [SAI]"), contentW - 36);
+    const aLines = wrapCanvasText(ctx, "Đáp án đúng: " + correctTxt, contentW - 36);
+
+    const boxH = 26 + qLines.length * 30 + cLines.length * 28 + aLines.length * 28 + 18;
+    if (y + boxH > H - 72) {
+      pages.push(cur.canvas);
+      cur = createPageCanvas();
+      ctx = cur.ctx;
+      y = 70;
+    }
+
+    ctx.fillStyle = d.isRight ? "#f0fdf4" : "#fef2f2";
+    ctx.fillRect(margin, y, contentW, boxH);
+    ctx.fillStyle = d.isRight ? "#16a34a" : "#dc2626";
+    ctx.fillRect(margin, y, 8, boxH);
+    ctx.strokeStyle = d.isRight ? "#bbf7d0" : "#fecaca";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(margin, y, contentW, boxH);
+
+    let cy = y + 32;
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 22px 'Segoe UI', Arial, sans-serif";
+    qLines.forEach(line => { ctx.fillText(line, margin + 22, cy); cy += 30; });
+
+    ctx.fillStyle = d.isRight ? "#15803d" : "#b91c1c";
+    ctx.font = "20px 'Segoe UI', Arial, sans-serif";
+    cLines.forEach(line => { ctx.fillText(line, margin + 22, cy); cy += 28; });
+
+    ctx.fillStyle = "#166534";
+    ctx.font = "bold 20px 'Segoe UI', Arial, sans-serif";
+    aLines.forEach(line => { ctx.fillText(line, margin + 22, cy); cy += 28; });
+
+    y += boxH + 16;
+  });
+
+  pages.push(cur.canvas);
+  pages.forEach((canvas, idx) => {
+    const pctx = canvas.getContext("2d");
+    pctx.fillStyle = "#64748b";
+    pctx.font = "18px 'Segoe UI', Arial, sans-serif";
+    pctx.textAlign = "center";
+    pctx.fillText(
+      "Tệp kết quả: " + summary.pdfFileName + "   |   Trang " + (idx + 1) + " / " + pages.length,
+      W / 2,
+      H - 28
+    );
+  });
+
+  const jpegs = pages.map(canvas => ({
+    width: canvas.width,
+    height: canvas.height,
+    bytes: dataUrlToBytes(canvas.toDataURL("image/jpeg", 0.88))
+  }));
+  return buildPdfFromJpegs(jpegs, 595, 842);
+}
+
+initStartScreen();
+</script>
+</body>
+</html>
